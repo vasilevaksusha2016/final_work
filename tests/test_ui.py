@@ -19,7 +19,6 @@ def driver():
 @allure.story("UI: поиск по названию")
 @allure.title("Поиск книги по названию на латинице")
 def test_search_book_eng(driver):
-    # driver = webdriver.Chrome()
     main_page = MainPage(driver)
     main_page.search_book("Python")
 
@@ -31,8 +30,7 @@ def test_search_book_eng(driver):
 @allure.feature("Поиск книги")
 @allure.story("UI: поиск по названию")
 @allure.title("Поиск книги по названию на кириллице")
-def test_search_book_on_ru(driver) -> None:
-    # driver = webdriver.Chrome()
+def test_search_book_on_ru(driver):
     main_page = MainPage(driver)
     main_page.search_book("Гарри Поттер")
 
@@ -44,36 +42,37 @@ def test_search_book_on_ru(driver) -> None:
 @allure.feature("Корзина")
 @allure.story("UI: работа с корзиной")
 @allure.title("Добавление книги в корзину")
-def test_add_book_to_cart(driver) -> None:
-    # driver = webdriver.Chrome()
+def test_add_book_to_cart(driver):
     cart_pages = CartPage(driver)
     cart_pages.add_book()
 
+    count = cart_pages.cart_count()
+
     with allure.step("Проверка, что книга появилась в корзине"):
-        assert cart_pages.cart_count() > 0
+        assert count is not None and count > 0
 
 
 @pytest.mark.ui
 @allure.feature("Корзина")
 @allure.story("UI: работа с корзиной")
 @allure.title("Добавление книги и очистка корзины")
-def test_clear_cart(driver) -> None:
-    # driver = webdriver.Chrome()
+def test_clear_cart(driver):
     cart_pages = CartPage(driver)
     cart_pages.add_book()
 
     cart_pages.clear_cart()
 
+    count = cart_pages.cart_count()
+
     with allure.step("Проверка, что корзина пуста"):
-        assert cart_pages.cart_count() == 0
+        assert count is None
 
 
 @pytest.mark.ui
 @allure.feature("Корзина")
 @allure.story("UI: работа с корзиной")
 @allure.title("Добавление, очистка и восстановление корзины")
-def test_return_book_in_cart(driver) -> None:
-    # driver = webdriver.Chrome()
+def test_return_book_in_cart(driver):
     cart_pages = CartPage(driver)
     cart_pages.add_book()
 
@@ -81,5 +80,7 @@ def test_return_book_in_cart(driver) -> None:
 
     cart_pages.restore_cart()
 
+    count = cart_pages.cart_count()
+
     with allure.step("Проверка, что книги вернулись в корзину"):
-        assert cart_pages.cart_count() > 0
+        assert count is not None and count > 0

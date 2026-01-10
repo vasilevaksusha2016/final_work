@@ -93,12 +93,13 @@ def test_clear_cart():
         assert add_response.status_code == 200
 
     clear_response = cart_api.clear_cart()
-
     with allure.step("Проверка статус-кода ответа"):
         assert clear_response.status_code == 204
 
-    with allure.step("Проверка, что корзина пустая"):
-        cart_clear = cart_api.get_cart()
-        cart_data = cart_clear.json()
+    cart_clear = cart_api.get_cart()
+    with allure.step("Проверка статус-кода ответа"):
+        assert cart_clear.status_code == 200
 
+    cart_data = cart_clear.json()
+    with allure.step("Проверка, что корзина пустая"):
         assert cart_data["products"] == []

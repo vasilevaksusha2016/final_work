@@ -8,6 +8,7 @@ by_buy_button = "article:first-child button.product-buttons__main-action"
 by_cart_button = "button.header-controls__btn[aria-label='Корзина']"
 by_clear_cart = "//button[.//div[normalize-space()='Очистить корзину']]"
 by_comeback_cart = "//button[.//div[normalize-space()='Восстановить корзину']]"
+by_cart_count = "div.header-controls__indicator"
 
 
 class CartPage:
@@ -18,38 +19,33 @@ class CartPage:
         self.wait = WebDriverWait(driver, 15)
         self.driver.maximize_window()
 
+    @allure.step("")
+    def cart_count(self):
+        elements = self.driver.find_elements(By.CSS_SELECTOR, by_cart_count)
+        if elements:
+            return int(elements[0].text)
+        return None
+
     @allure.step("Добавление книги в корзину")
     def add_book(self) -> None:
-        try:
-            button_1 = self.wait.until(EC.element_to_be_clickable((
-                By.CLASS_NAME, "popmechanic-close")))
-            button_1.click()
-        except Exception:
-            pass
+        for locator in [
+            (By.CLASS_NAME, "popmechanic-close"),
+            (By.CLASS_NAME, "chg-app-button__content"),
+            (By.CSS_SELECTOR, "button.agreement-notice__button"),
+        ]:
+            try:
+                self.wait.until(EC.element_to_be_clickable(locator)).click()
+            except Exception:
+                pass
 
-        try:
-            button_2 = self.wait.until(EC.element_to_be_clickable((
-                By.CLASS_NAME, "chg-app-button__content")))
-            button_2.click()
-        except Exception:
-            pass
+        buy_button = self.wait.until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, by_buy_button))
+            )
 
-        try:
-            button_3 = self.wait.until(EC.element_to_be_clickable((
-                By.CSS_SELECTOR, "button.agreement-notice__button")))
-            button_3.click()
-        except Exception:
-            pass
+        self.driver.execute_script("arguments[0].click();", buy_button)
 
-        self.driver.find_element(By.CSS_SELECTOR, by_buy_button).click()
-
-    @allure.step("Получение количетсва товаров в корзине")
-    def cart_count(self) -> int:
-        cart = self.wait.until(
-            EC.visibility_of_element_located((
-                By.CSS_SELECTOR, "div.header-controls__indicator")))
-
-        return int(cart.text)
+        self.wait.until(EC.presence_of_all_elements_located((
+            By.CSS_SELECTOR, by_cart_count)))
 
     @allure.step("Очистка корзины")
     def clear_cart(self) -> None:
@@ -59,7 +55,19 @@ class CartPage:
         self.wait.until(EC.element_to_be_clickable((
             By.XPATH, by_clear_cart))).click()
 
+        try:
+            cart_element = self.driver.find_element(
+                By.CSS_SELECTOR, by_cart_count)
+            self.wait.until(EC.staleness_of(cart_element))
+        except Exception:
+            # если элемента нет, всё ок
+            pass
+
     @allure.step("Восстановление корзины")
     def restore_cart(self):
+
         self.wait.until(EC.element_to_be_clickable((
             By.XPATH, by_comeback_cart))).click()
+
+        self.wait.until(EC.presence_of_all_elements_located((
+            By.CSS_SELECTOR, by_cart_count)))
